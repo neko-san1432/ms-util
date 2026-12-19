@@ -1,8 +1,8 @@
 # ms-util
 
-A Windows utility app built in **Rust + Tauri 2**: keep what's installed up to date in one click, keep what's no longer needed cleaned up — with per-app control over what gets retained.
+A Windows utility app written in **100% Rust** (egui GUI): keep what's installed up to date in one click, keep what's no longer needed cleaned up — with per-app control over what gets retained.
 
-> I just vibe coded this, so yeah. Help is a big help with this project.
+> I just vibe coded this, so yeah. Help is a big help with this project
 
 ## The idea
 
@@ -13,43 +13,42 @@ A Windows utility app built in **Rust + Tauri 2**: keep what's installed up to d
 
 The skeleton is in place and runs. Milestones:
 
-- [x] **Scaffold** — Tauri 2 + Svelte 5 shell, settings persistence, registry scan, cleaner targets + walker, IPC layer
+- [x] **Scaffold** — egui shell, settings persistence, registry scan, cleaner targets + walker, background jobs so the UI never freezes
 - [ ] **M2: updates** — parse `winget upgrade`, match registry apps to winget ids, one-click update (per app + bulk), streamed progress
 - [ ] **M3: post-update auto-clean** — retention-policy engine (`keep-all` / `keep-last N` / `delete-all`), winget-cache purge, app-specific hooks
-- [ ] **M4: polish** — Recycle-Bin-aware deletion (IFileOperation), exclusions editor, Recycle Bin insights, elevated (admin) cleanup mode
-- [ ] **M5: packaging** — installer (MSI/NSIS), auto-update for ms-util itself
+- [ ] **M4: polish** — Recycle-Bin-aware deletion, exclusions editor, Recycle Bin insights, elevated (admin) cleanup mode
+- [ ] **M5: packaging** — installer, auto-update for ms-util itself
 
 ## Stack
 
 | Layer | Tech |
 |---|---|
-| Core | Rust 2021, Tauri 2 |
-| UI | Svelte 5 + Vite + TypeScript |
+| GUI | egui / eframe (pure Rust, no web tech) |
 | Updates | `winget` (Windows Package Manager) |
 | App discovery | Windows uninstall registry (HKLM/HKCU, 64-bit + WOW6432Node) |
 | Settings | JSON at `%APPDATA%\ms-util\settings.json` |
 
-## Develop
+No Node, no npm, no WebView — `cargo build` produces a single native exe.
+
+## Build
 
 ```powershell
-npm install
-npm run tauri dev    # runs the desktop app with hot reload
-npm run tauri build  # produces the installer
+cargo run                # dev build, opens the app
+cargo build --release    # optimized exe at target\release\ms-util.exe
 ```
 
-Prerequisites: [Rust](https://rustup.rs) (MSVC toolchain), Node.js 18+, and winget (preinstalled on Windows 11 / up-to-date Windows 10). Building the installer also needs the WebView2 runtime, which Windows 11 has out of the box.
+Prerequisites: [Rust](https://rustup.rs) with the MSVC toolchain. That's it.
 
 ## Layout
 
 ```
-src/                    Svelte UI
-  pages/                Dashboard, Apps & Updates, Cleaner, Settings
-  lib/                  IPC wrappers + shared types (mirror of Rust models)
-src-tauri/
-  src/apps/             registry scan · winget engine · post-update auto-clean
-  src/clean/            cleanup targets · size walker · deletion · suggestions
-  src/commands/         Tauri command layer (thin)
-  src/settings.rs       global toggles + per-app RetentionMode, persisted as JSON
+src/
+  main.rs             app entry + navigation shell (egui)
+  ui/                 pages: dashboard, apps & updates, cleaner, settings
+  apps/               registry scan · winget engine · post-update auto-clean
+  clean/              cleanup targets · size walker · deletion · suggestions
+  settings.rs         global toggles + per-app RetentionMode, persisted as JSON
+assets/icon.ico       embedded into the exe by build.rs
 ```
 
 ## Notes
