@@ -1,0 +1,12 @@
+# frontend
+node_modules/
+dist/
+
+# tauri / rust
+src-tauri/target/
+src-tauri/gen/schemas/
+
+# misc
+*.log
+.DS_Store
+Thumbs.db
